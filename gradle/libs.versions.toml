@@ -1,0 +1,23 @@
+[versions]
+triumph-gui = "3.1.13"
+lamp = "4.0.0-rc.14"
+
+[plugins]
+shadow = "com.gradleup.shadow:9.2.2"
+spotless = "com.diffplug.spotless:6.23.0"
+paper-plugin-yaml = "xyz.jpenilla.resource-factory-bukkit-convention:1.3.0"
+
+[libraries]
+lombok = "org.projectlombok:lombok:1.18.30"
+mongodb = "org.mongodb:mongodb-driver-sync:4.8.1"
+gson = "com.google.code.gson:gson:2.10.1"
+jedis = "redis.clients:jedis:2.10.2"
+googleCollections = "com.google.collections:google-collections:1.0"
+apacheCommons = "org.apache.commons:commons-lang3:3.0"
+annotations = "org.jetbrains:annotations:24.0.1"
+
+google-guice = 'com.google.inject:guice:6.0.0'
+
+triumph-gui = { group = "dev.triumphteam", name = "triumph-gui", version.ref = "triumph-gui" }
+lamp-common = { group = "io.github.revxrsal", name = "lamp.common", version.ref = "lamp" }
+lamp-bukkit = { group = "io.github.revxrsal", name = "lamp.bukkit", version.ref = "lamp" }

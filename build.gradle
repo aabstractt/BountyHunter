@@ -1,0 +1,93 @@
+import it.bitrule.plorex.script.ASpotlessPlugin
+import it.bitrule.plorex.script.CommonPlugin
+import it.bitrule.plorex.script.PublishPlugin
+
+plugins {
+    id 'java'
+    id 'maven-publish'
+    id 'idea'
+    id "xyz.jpenilla.run-paper" version "3.0.2" // Adds runServer and runMojangMappedServer tasks for testing
+    id "io.papermc.paperweight.userdev" version "2.0.0-beta.19"
+    alias libs.plugins.paper.plugin.yaml
+    alias libs.plugins.shadow
+}
+
+apply plugin: "java"
+apply plugin: ASpotlessPlugin
+apply plugin: PublishPlugin
+apply plugin: CommonPlugin
+
+repositories {
+    // VaultAPI Repository
+    maven {
+        url = uri('https://jitpack.io')
+    }
+    // PlaceholderAPI Repository
+    maven { url = 'https://repo.extendedclip.com/releases/' }
+}
+
+dependencies {
+    paperweight.paperDevBundle("1.20.4-R0.1-SNAPSHOT")
+
+    implementation libs.google.guice.get()
+    compileOnly libs.annotations.get()
+
+    compileOnly libs.lombok.get()
+    annotationProcessor libs.lombok.get()
+
+    testCompileOnly libs.lombok.get()
+    testAnnotationProcessor libs.lombok.get()
+}
+
+tasks {
+    build {
+        dependsOn spotlessApply
+        dependsOn shadowJar
+    }
+
+    shadowJar {
+        archiveFileName = "${rootProject.name}-${version}.jar"
+
+        def googleGuice = libs.google.guice
+        def artifactGroup = googleGuice.map { it.group }.orNull
+        def artifactName = googleGuice.map { it.name }.orNull
+
+        if (artifactGroup && artifactName) {
+            relocate (
+                    artifactGroup,
+                    this.group + ".shadowJar." + artifactName
+            )
+        }
+        //archiveFileName.set()
+    }
+
+    compileJava {
+        options.encoding = "UTF-8"
+        options.compilerArgs.add("-Xpkginfo:always")
+    }
+}
+
+//Automatically download dependencies source code
+idea {
+    module {
+        downloadSources = true
+        downloadJavadoc = false
+    }
+}
+
+tasks.withType(AbstractCopyTask).configureEach {
+    duplicatesStrategy = DuplicatesStrategy.INCLUDE
+}
+
+java {
+    withSourcesJar()
+}
+
+bukkitPluginYaml {
+    main = "it.bitrule.paper.Main"
+    apiVersion = "1.20"
+    version = "${project.version}"
+    authors = ["bitrule"]
+    description = "${findProperty("plugin-description")}"
+    name = "${findProperty("plugin-name")}"
+}
