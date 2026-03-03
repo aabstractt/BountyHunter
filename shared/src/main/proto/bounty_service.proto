@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+option java_multiple_files = true;
+option java_outer_classname = "BountyServiceProto";
+
+package it.bitrule.bountyhunter.proto;
+
+import "contribution_endpoint.proto";
+import "complete_endpoint.proto";
+import "service_handshake.proto";
+
+service BountyService {
+
+    rpc Retrieve(ServiceHandshakeRequest) returns (stream ServiceHandshakeAck);
+    rpc Contribute(BountyContributeRequest) returns (BountyContributeAck);
+    rpc Complete(CompleteBountyRequest) returns (CompleteBountyAck);
+}

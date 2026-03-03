@@ -1,6 +1,9 @@
 [versions]
+essentials = "2026.0303.2BETA"
+moonrise = "2026.0107.1BETA"
 triumph-gui = "3.1.13"
 lamp = "4.0.0-rc.14"
+grpc = "1.75.0"
 
 [plugins]
 shadow = "com.gradleup.shadow:9.2.2"
@@ -21,3 +24,18 @@ google-guice = 'com.google.inject:guice:6.0.0'
 triumph-gui = { group = "dev.triumphteam", name = "triumph-gui", version.ref = "triumph-gui" }
 lamp-common = { group = "io.github.revxrsal", name = "lamp.common", version.ref = "lamp" }
 lamp-bukkit = { group = "io.github.revxrsal", name = "lamp.bukkit", version.ref = "lamp" }
+
+grpc-netty-shaded = { group = "io.grpc", name = "grpc-netty-shaded", version.ref = "grpc" }
+grpc-protobuf = { group = "io.grpc", name = "grpc-protobuf", version.ref = "grpc" }
+grpc-stub = { group = "io.grpc", name = "grpc-stub", version.ref = "grpc" }
+
+moonrise-core = { group = "it.bitrule.sharpness.moonrise", name = "core", version.ref = "moonrise" }
+moonrise-api = { group = "it.bitrule.sharpness.moonrise", name = "api", version.ref = "moonrise" }
+
+essentials-core = { group = "it.bitrule.sharpness.ressentials", name = "core", version.ref = "essentials" }
+essentials-api = { group = "it.bitrule.sharpness.ressentials", name = "api", version.ref = "essentials" }
+
+[bundles]
+grpc = ["grpc-netty-shaded", "grpc-protobuf", "grpc-stub"]
+essentials = ["essentials-core", "essentials-api"]
+lamp = ["lamp-common", "lamp-bukkit"]

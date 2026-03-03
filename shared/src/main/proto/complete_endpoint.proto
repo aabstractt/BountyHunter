@@ -1,0 +1,22 @@
+syntax = "proto3";
+
+option java_multiple_files = true;
+option java_outer_classname = "BountyCompleteEndpointProto";
+
+package it.bitrule.bountyhunter.proto;
+
+message CompleteBountyRequest {
+    string sender_id = 1;
+    string recipient_id = 2;
+}
+
+message CompleteBountyAck {
+    int32 reward = 1;
+}
+
+message CompleteBountyNotification {
+    string sender_name = 1;
+    string recipient_id = 2;
+
+    int32 reward = 3;
+}

@@ -1,0 +1,17 @@
+syntax = "proto3";
+import "bounty_schema.proto";
+
+option java_multiple_files = true;
+option java_package = "it.bitrule.bountyhunter.proto";
+option java_outer_classname = "ServiceHandshakeProto";
+
+package it.bitrule.bountyhunter.proto;
+
+message ServiceHandshakeRequest {
+    int32 batch_size = 1;
+}
+
+message ServiceHandshakeAck {
+    repeated BountySchema entries = 1;
+    int32 total = 2;
+}

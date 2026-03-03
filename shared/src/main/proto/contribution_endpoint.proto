@@ -1,0 +1,35 @@
+syntax = "proto3";
+
+option java_multiple_files = true;
+option java_outer_classname = "BountyContributeEndpointProto";
+
+package it.bitrule.bountyhunter.proto;
+
+message BountyContributeRequest {
+    string sender_id = 1;
+    string sender_name = 2;
+    string recipient_id = 3;
+    string recipient_name = 4;
+    int32 amount = 5;
+
+    // The id where the sender applied the contribution
+    string origin = 6;
+}
+
+message BountyContributeAck {
+    int32 sender_total_reward = 1; // The total reward contributed by the sender
+    int32 total_rewards = 2; // The total rewards of the bounty
+}
+
+message BountyContributeNotification {
+    string sender_id = 1;
+
+    string recipient_id = 2;
+    string recipient_name = 3;
+
+    int32 amount = 4;
+    int32 total_rewards = 5;
+    int32 sender_total_reward = 6;
+
+    string origin = 7;
+}

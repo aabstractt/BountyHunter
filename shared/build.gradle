@@ -1,0 +1,41 @@
+plugins {
+    id 'com.google.protobuf' version '0.9.4'
+    id 'org.kordamp.gradle.jandex' version '2.3.0'
+    alias libs.plugins.shadow
+}
+
+dependencies {
+    compileOnly libs.bundles.grpc
+}
+
+shadowJar {
+    dependsOn tasks.jandex
+}
+
+protobuf {
+    protoc {
+        artifact = "com.google.protobuf:protoc:3.25.3"
+    }
+
+    plugins {
+        grpc {
+            artifact = "io.grpc:protoc-gen-grpc-java:1.75.0"
+        }
+    }
+
+    generateProtoTasks {
+        all().configureEach {
+            plugins {
+                grpc {}
+            }
+        }
+    }
+}
+
+sourceSets {
+    main {
+        proto {
+            srcDir "src/main/proto"
+        }
+    }
+}

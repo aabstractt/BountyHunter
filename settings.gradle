@@ -1,2 +1,3 @@
-rootProject.name = "paper-plugins-template"
+rootProject.name = "BountyHunter"
 
+include 'dist-bukkit', 'shared'

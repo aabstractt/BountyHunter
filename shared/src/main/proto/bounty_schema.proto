@@ -1,0 +1,22 @@
+syntax = "proto3";
+
+option java_multiple_files = true;
+option java_package = "it.bitrule.bountyhunter.proto";
+option java_outer_classname = "BountySchemaProto";
+
+package it.bitrule.bountyhunter.proto;
+
+message BountySchema {
+    string id = 1;
+    string name = 2;
+    int32 total_reward = 3;
+
+    message ContributionSchema {
+        string id = 1;
+        string name = 2;
+        int32 amount = 3;
+        int64 timestamp = 4;
+    }
+
+    repeated ContributionSchema contributions = 4;
+}
