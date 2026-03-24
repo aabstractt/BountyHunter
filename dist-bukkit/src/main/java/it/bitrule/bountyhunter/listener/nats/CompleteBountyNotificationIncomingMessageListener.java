@@ -2,21 +2,30 @@ package it.bitrule.bountyhunter.listener.nats;
 
 import com.google.protobuf.Message;
 import it.bitrule.bountyhunter.proto.CompleteBountyNotification;
+import it.bitrule.bountyhunter.shared.components.BountyEntry;
 import it.bitrule.bountyhunter.shared.manager.BountyManager;
 import it.bitrule.moonrise.component.Identity;
-import it.bitrule.moonrise.dispatcher.IncomingMessageListener;
 import it.bitrule.moonrise.registry.IdentityRegistry;
+import it.bitrule.serverpulse.nats.IncomingMessageListener;
 import lombok.NonNull;
-import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.UUID;
 
-@RequiredArgsConstructor
-public final class CompleteBountyNotificationIncomingMessageListener implements IncomingMessageListener<CompleteBountyNotification> {
+public final class CompleteBountyNotificationIncomingMessageListener extends IncomingMessageListener<CompleteBountyNotification> {
 
     private final @NonNull IdentityRegistry identityRegistry;
     private final @NonNull BountyManager bountyManager;
+
+    public CompleteBountyNotificationIncomingMessageListener(
+            final @NonNull IdentityRegistry identityRegistry,
+            final @NonNull BountyManager bountyManager
+    ) {
+        super(CompleteBountyNotification.parser(), BountyEntry.COMPLETE_NOTIFICATION_TOPIC);
+
+        this.identityRegistry = identityRegistry;
+        this.bountyManager = bountyManager;
+    }
 
     /**
      * Called when a message is received
@@ -44,8 +53,7 @@ public final class CompleteBountyNotificationIncomingMessageListener implements 
 
         this.bountyManager.onComplete(
                 recipientIdentity,
-                senderName,
-                msg.getReward()
+                senderName
         );
 
         return null;

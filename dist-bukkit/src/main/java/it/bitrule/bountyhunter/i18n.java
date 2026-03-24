@@ -25,7 +25,7 @@ public enum i18n {
     // The amount is the amount added to the bounty
     // The total_amount is the total amount of the bounty
     BROADCAST_NEW_CONTRIBUTION("broadcast.new.contribution", "player", "recipient", "amount", "total_amount"),
-    GUI_TITLE("gui.title"),
+    GUI_TITLE("gui.title", "current_page", "total_pages"),
     GUI_ENTRY_DISPLAY_NAME("gui.entry.display.name", "name"),
     GUI_ENTRY_LORE("gui.entry.lore", "total_bounty"),
     ;
@@ -34,7 +34,7 @@ public enum i18n {
             .append(Component.text(path, NamedTextColor.GREEN))
             .append(Component.text("'>", NamedTextColor.WHITE));
 
-    private @NonNull List<Component> component = new ArrayList<>();
+    private final @NonNull List<Component> component = new ArrayList<>();
 
     private final @NonNull String path;
     private final @NonNull String[] params;
@@ -103,7 +103,7 @@ public enum i18n {
             final @NonNull Object@NonNull... replacements
     ) {
         final Map<String, Object> replacementsMap = new java.util.HashMap<>();
-        final StringBuilder regexPatternBuilder = new StringBuilder("{$(");
+        final StringBuilder regexPatternBuilder = new StringBuilder("\\{\\$(");
 
         for (int i = 0; i < replacements.length; i++) {
             if (i > 0) {
@@ -118,7 +118,7 @@ public enum i18n {
             replacementsMap.put(param, replacements[i]);
         }
 
-        return Pair.of(replacementsMap, regexPatternBuilder.append(")}").toString());
+        return Pair.of(replacementsMap, regexPatternBuilder.append(")\\}").toString());
     }
 
     /**

@@ -9,15 +9,13 @@ import it.bitrule.bountyhunter.listener.PlayerDeathListener;
 import it.bitrule.bountyhunter.listener.nats.BountyContributeNotificationIncomingMessageListener;
 import it.bitrule.bountyhunter.listener.nats.CompleteBountyNotificationIncomingMessageListener;
 import it.bitrule.bountyhunter.manager.BountyManagerImpl;
-import it.bitrule.bountyhunter.proto.BountyContributeNotification;
-import it.bitrule.bountyhunter.proto.CompleteBountyNotification;
 import it.bitrule.bountyhunter.repository.GrpcRepository;
-import it.bitrule.bountyhunter.shared.components.BountyEntry;
 import it.bitrule.bountyhunter.shared.registry.BountiesRegistry;
-import it.bitrule.essentials.registry.CurrenciesRegistry;
 import it.bitrule.moonrise.BoostrapPlugin;
-import it.bitrule.moonrise.dispatcher.NatsDispatcher;
 import it.bitrule.moonrise.registry.IdentityRegistry;
+import it.bitrule.moonrise.usecase.SearchIdentityByNameUseCase;
+import it.bitrule.serverpulse.manager.ServerManager;
+import it.bitrule.serverpulse.nats.NatsClient;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.java.JavaPlugin;
 import revxrsal.commands.orphan.Orphans;
@@ -34,14 +32,9 @@ public final class Main extends JavaPlugin {
             throw new IllegalStateException("Could not retrieve the IdentityRegistry from the injector");
         }
 
-        final NatsDispatcher natsDispatcher = BoostrapPlugin.getInjectableInstance(Key.get(new TypeLiteral<>() {}));
-        if (natsDispatcher == null) {
-            throw new IllegalStateException("Could not retrieve the NatsDispatcher from the injector");
-        }
-
-        final CurrenciesRegistry currenciesRegistry = it.bitrule.essentials.Main.getInjectableInstance(Key.get(new TypeLiteral<>() {}));
-        if (currenciesRegistry == null) {
-            throw new IllegalStateException("Could not retrieve the CurrenciesRegistry from the injector");
+        final SearchIdentityByNameUseCase searchIdentityByNameUseCase = BoostrapPlugin.getInjectableInstance(Key.get(new TypeLiteral<>() {}));
+        if (searchIdentityByNameUseCase == null) {
+            throw new IllegalStateException("Could not retrieve the SearchIdentityByNameUseCase from the injector");
         }
 
         final String currencyName = this.getConfig().getString("bounty_currency_name");
@@ -57,15 +50,15 @@ public final class Main extends JavaPlugin {
         );
         bountyManager.load(
                 this.getConfig(),
-                BoostrapPlugin.getServerId()
+                ServerManager.getInstance().currentId()
         );
 
         BoostrapPlugin.registerCommand(Orphans.path("bounty")
-                .handler(new BountiesCommand(registry))
+                .handler(new BountiesCommand(registry, this))
         );
-        BoostrapPlugin.registerCommand(Orphans.path("bounty").handler(
+        BoostrapPlugin.registerCommand(Orphans.path("bounty <recipient> <amount>").handler(
                 new BountyContributeCommand(
-                        currenciesRegistry,
+                        searchIdentityByNameUseCase,
                         bountyManager,
                         currencyName,
                         this.getComponentLogger()
@@ -79,26 +72,24 @@ public final class Main extends JavaPlugin {
         Bukkit.getPluginManager().registerEvents(
                 new PlayerDeathListener(
                         identityRegistry,
-                        bountyManager
+                        bountyManager,
+                        this.getConfig().getStringList("on_complete_commands"),
+                        this
                 ),
                 this
         );
 
-        natsDispatcher.subscribe(
+        NatsClient.subscribe(
                 new BountyContributeNotificationIncomingMessageListener(
                         identityRegistry,
                         bountyManager
-                ),
-                BountyContributeNotification.parser(),
-                BountyEntry.CONTRIBUTE_NOTIFICATION_TOPIC
+                )
         );
-        natsDispatcher.subscribe(
+        NatsClient.subscribe(
                 new CompleteBountyNotificationIncomingMessageListener(
                         identityRegistry,
                         bountyManager
-                ),
-                CompleteBountyNotification.parser(),
-                BountyEntry.COMPLETE_NOTIFICATION_TOPIC
+                )
         );
     }
 }

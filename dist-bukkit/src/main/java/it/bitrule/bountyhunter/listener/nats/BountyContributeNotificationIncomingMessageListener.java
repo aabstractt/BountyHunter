@@ -2,22 +2,31 @@ package it.bitrule.bountyhunter.listener.nats;
 
 import com.google.protobuf.Message;
 import it.bitrule.bountyhunter.proto.BountyContributeNotification;
+import it.bitrule.bountyhunter.shared.components.BountyEntry;
 import it.bitrule.bountyhunter.shared.manager.BountyManager;
-import it.bitrule.moonrise.BoostrapPlugin;
 import it.bitrule.moonrise.component.Identity;
-import it.bitrule.moonrise.dispatcher.IncomingMessageListener;
 import it.bitrule.moonrise.registry.IdentityRegistry;
+import it.bitrule.serverpulse.manager.ServerManager;
+import it.bitrule.serverpulse.nats.IncomingMessageListener;
 import lombok.NonNull;
-import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.UUID;
 
-@RequiredArgsConstructor
-public final class BountyContributeNotificationIncomingMessageListener implements IncomingMessageListener<BountyContributeNotification> {
+public final class BountyContributeNotificationIncomingMessageListener extends IncomingMessageListener<BountyContributeNotification> {
 
     private final @NonNull IdentityRegistry identityRegistry;
     private final @NonNull BountyManager bountyManager;
+
+    public BountyContributeNotificationIncomingMessageListener(
+            final @NonNull IdentityRegistry identityRegistry,
+            final @NonNull BountyManager bountyManager
+    ) {
+        super(BountyContributeNotification.parser(), BountyEntry.CONTRIBUTE_NOTIFICATION_TOPIC);
+
+        this.identityRegistry = identityRegistry;
+        this.bountyManager = bountyManager;
+    }
 
     /**
      * Called when a message is received
@@ -34,7 +43,7 @@ public final class BountyContributeNotificationIncomingMessageListener implement
         }
 
         // Ignore the message if the downstream is the current server
-        if (BoostrapPlugin.getServerId().equals(downstreamId)) return null;
+        if (ServerManager.getInstance().currentId().equals(downstreamId)) return null;
 
         final Identity senderIdentity = this.identityRegistry.findById(UUID.fromString(msg.getSenderId()));
         if (senderIdentity == null) {
@@ -58,8 +67,6 @@ public final class BountyContributeNotificationIncomingMessageListener implement
                 senderName,
                 senderIdentity.getId(),
 
-                msg.getSenderTotalReward(),
-                msg.getTotalRewards(),
                 msg.getAmount()
         );
         return null;

@@ -1,0 +1,10 @@
+announce_completed_bounty: true
+announce_new_contribution: true
+announce_new_bounty: true
+
+
+bounty_currency_name: "default"
+retrieve_batch_size: 100
+
+on_complete_commands:
+  - "say <player> You have been rewarded for completing a bounty!"

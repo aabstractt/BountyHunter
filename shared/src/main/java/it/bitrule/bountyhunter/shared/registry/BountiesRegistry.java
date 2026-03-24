@@ -4,12 +4,9 @@ import it.bitrule.bountyhunter.shared.components.BountyEntry;
 import lombok.NonNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Collection;
-import java.util.Comparator;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.function.BiConsumer;
+import java.util.stream.Collectors;
 
 public final class BountiesRegistry {
 
@@ -59,7 +56,9 @@ public final class BountiesRegistry {
                 .toList();
     }
 
-    public void forEach(final @NonNull BiConsumer<UUID, BountyEntry> consumer) {
-        this.entries.forEach(consumer);
+    public @NonNull Set<Map.Entry<UUID, BountyEntry>> dirtyEntries() {
+        return this.entries.entrySet().stream()
+                .filter(entry -> entry.getValue().isDirty())
+                .collect(Collectors.toSet());
     }
 }

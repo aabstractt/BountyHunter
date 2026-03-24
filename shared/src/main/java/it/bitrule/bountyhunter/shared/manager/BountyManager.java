@@ -2,6 +2,7 @@ package it.bitrule.bountyhunter.shared.manager;
 
 import it.bitrule.bountyhunter.shared.components.BountyEntry;
 import it.bitrule.bountyhunter.shared.components.Contribution;
+import it.bitrule.bountyhunter.shared.components.ContributionResult;
 import it.bitrule.bountyhunter.shared.registry.BountiesRegistry;
 import it.bitrule.moonrise.component.Identity;
 import lombok.NonNull;
@@ -24,20 +25,16 @@ public abstract class BountyManager {
      * @param recipientId the id of the recipient
      * @param senderName the name of the sender
      * @param senderId the id of the sender
-     * @param ackSenderTotalReward the amount of the ack
-     * @param ackTotalReward the amount of the ack
      * @param amount the amount of the contribution
      * @return the total reward before the contribution
      */
-    public int onContribute(
+    public @NonNull ContributionResult onContribute(
             final @NonNull String recipientName,
             final @NonNull UUID recipientId,
 
             final @NonNull String senderName,
             final @NonNull UUID senderId,
 
-            final int ackSenderTotalReward,
-            final int ackTotalReward,
             final int amount
     ) {
         final BountyEntry entry = Objects.requireNonNullElse(
@@ -51,28 +48,26 @@ public abstract class BountyManager {
 
         final Contribution contribution = entry.getContributions().computeIfAbsent(senderId, ignored -> new Contribution(senderId, senderName));
 
-        final int newAmount = contribution.getAmount() + amount;
-        if (newAmount != ackSenderTotalReward) {
-            throw new IllegalStateException("The amount of the local contribution is not the same as the amount of the ack");
-        }
-
-        final int newTotalReward = entry.getTotalReward() + amount;
-        if (newTotalReward != ackTotalReward) {
-            throw new IllegalStateException("The total reward of the local contribution is not the same as the total reward of the ack");
-        }
-
         contribution.setTimestamp(System.currentTimeMillis());
+
+        final int newAmount = contribution.getAmount() + amount;
         contribution.setAmount(newAmount);
 
+        final int newTotalReward = entry.getTotalReward() + amount;
         entry.setTotalReward(newTotalReward);
 
-        return oldTotalReward;
+        entry.setDirty(true);
+
+        return new ContributionResult(
+                newAmount,
+                oldTotalReward,
+                newTotalReward
+        );
     }
 
-    public void onComplete(
+    public int onComplete(
             final @NonNull Identity recipient,
-            final @NonNull String killerName,
-            final int ackReward
+            final @NonNull String senderName
     ) {
         final String recipientName = recipient.getCurrentName();
         if (recipientName == null) {
@@ -84,16 +79,8 @@ public abstract class BountyManager {
             throw new IllegalStateException("Could not find the bounty entry");
         }
 
-        if (ackReward <= 0) {
-            throw new IllegalStateException("StreamObserver: Could not find the ack reward");
-        }
-
-        if (entry.getTotalReward() != ackReward) {
-            throw new IllegalStateException("The total reward is not the same as the ack");
-        }
-
         entry.getContributions().clear();
 
-        // TODO: Give the economy reward to the killer
+        return entry.getTotalReward();
     }
 }

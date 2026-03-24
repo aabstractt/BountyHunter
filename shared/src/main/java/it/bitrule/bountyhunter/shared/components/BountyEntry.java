@@ -31,4 +31,12 @@ public final class BountyEntry {
      * increases the total amount of the bounty.
      */
     private int totalReward;
+    /**
+     * Whether the bounty is dirty or not.
+     * A dirty bounty is a bounty that has changes
+     * that have not been saved to the database.
+     * So when the grpc server shuts down, we need to
+     * save the dirty bounties to the database.
+     */
+    private boolean dirty = false;
 }

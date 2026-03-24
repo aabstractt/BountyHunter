@@ -10,7 +10,7 @@ dependencies {
 
     implementation project(":shared")
     compileOnly libs.moonrise.core.get()
-    compileOnly libs.bundles.essentials
+    compileOnly libs.essentials.dev.get()
     compileOnly libs.triumph.gui.get()
     compileOnly libs.bundles.lamp
 }
@@ -33,4 +33,7 @@ bukkitPluginYaml {
     authors = ["bitrule"]
     description = "${findProperty("plugin-description")}"
     name = "${findProperty("plugin-name")}"
+
+    softDepend = [ "ServerPulse", "moonrise" ]
+    foliaSupported = true
 }

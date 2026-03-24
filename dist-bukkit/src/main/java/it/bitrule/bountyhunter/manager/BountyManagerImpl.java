@@ -1,14 +1,12 @@
 package it.bitrule.bountyhunter.manager;
 
-import com.google.inject.Key;
 import it.bitrule.bountyhunter.i18n;
 import it.bitrule.bountyhunter.proto.BountyContributeAck;
 import it.bitrule.bountyhunter.shared.components.BountyEntry;
 import it.bitrule.bountyhunter.repository.Repository;
+import it.bitrule.bountyhunter.shared.components.ContributionResult;
 import it.bitrule.bountyhunter.shared.manager.BountyManager;
 import it.bitrule.bountyhunter.shared.registry.BountiesRegistry;
-import it.bitrule.essentials.Main;
-import it.bitrule.essentials.registry.CurrenciesRegistry;
 import it.bitrule.moonrise.component.Identity;
 import lombok.NonNull;
 import net.kyori.adventure.text.Component;
@@ -75,11 +73,6 @@ public final class BountyManagerImpl extends BountyManager {
             throw new IllegalStateException("Could not find the 'bounty_currency_name' in the config");
         }
 
-        final CurrenciesRegistry currenciesRegistry = Main.getInjectableInstance(Key.get(CurrenciesRegistry.class));
-        if (currenciesRegistry == null) {
-            throw new IllegalStateException("Could not find the CurrenciesRegistry");
-        }
-
         this.repository.retrieveAll(
                 (received, success, batchIndex) ->
                 this.logger.info(
@@ -137,8 +130,6 @@ public final class BountyManagerImpl extends BountyManager {
                     sender.getName(),
                     sender.getUniqueId(),
 
-                    ack.getSenderTotalReward(),
-                    ack.getTotalRewards(),
                     amount
             );
         });
@@ -155,32 +146,28 @@ public final class BountyManagerImpl extends BountyManager {
      * @param recipientId the id of the recipient
      * @param senderName the name of the sender
      * @param senderId the id of the sender
-     * @param ackSenderTotalReward the amount of the ack
-     * @param ackTotalReward the amount of the ack
      * @param amount the amount of the contribution
      */
-    public int onContribute(
+    public @NonNull ContributionResult onContribute(
             final @NonNull String recipientName,
             final @NonNull UUID recipientId,
 
             final @NonNull String senderName,
             final @NonNull UUID senderId,
 
-            final int ackSenderTotalReward,
-            final int ackTotalReward,
             final int amount
     ) {
-        final int oldTotalReward = super.onContribute(
+        final ContributionResult contributionResult = super.onContribute(
                 recipientName,
                 recipientId,
 
                 senderName,
                 senderId,
 
-                ackSenderTotalReward,
-                ackTotalReward,
                 amount
         );
+
+        final int oldTotalReward = contributionResult.oldTotalAmount();
         if (oldTotalReward == 0 && this.announceNewBounty) {
             // TODO: Broadcast a message to let know about the new bounty
             Bukkit.broadcast(
@@ -193,12 +180,11 @@ public final class BountyManagerImpl extends BountyManager {
             Bukkit.broadcast(i18n.BROADCAST_NEW_CONTRIBUTION.build(
                     senderName,
                     recipientName,
-                    amount,
-                    ackTotalReward
+                    amount
             ));
         }
 
-        return oldTotalReward;
+        return contributionResult;
     }
 
     /**
@@ -255,7 +241,7 @@ public final class BountyManagerImpl extends BountyManager {
                     }
 
                     try {
-                        this.onComplete(victim, killerName, ackReward);
+                        this.onComplete(victim, killerName);
                         future.complete(true);
                     } catch (final Exception ex2) {
                         this.logger.error(
@@ -271,24 +257,24 @@ public final class BountyManagerImpl extends BountyManager {
         return future;
     }
 
-    public void onComplete(
+    public int onComplete(
             final @NonNull Identity recipient,
-            final @NonNull String killerName,
-            final int ackReward
+            final @NonNull String senderName
     ) {
-        super.onComplete(recipient, killerName, ackReward);
-
-        if (!this.announceCompletedBounty) return;
+        int ackReward = super.onComplete(recipient, senderName);
+        if (!this.announceCompletedBounty) return ackReward;
 
         Bukkit.broadcast(
                 Component.text("[Bounty Hunter] ")
-                        .append(Component.text(killerName))
+                        .append(Component.text(senderName))
                         .append(Component.text(" redeemed the bounty of "))
                         .append(Component.text(Objects.requireNonNullElse(recipient.getCurrentName(), "Unknown")))
                         .append(Component.text(" for "))
                         .append(Component.text(ackReward))
-                        .append(Component.text(" $"))
+                        .append(Component.text("$"))
                         .color(NamedTextColor.GREEN)
         );
+
+        return ackReward;
     }
 }

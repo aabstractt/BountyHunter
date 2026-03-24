@@ -7,15 +7,21 @@ import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.plugin.java.JavaPlugin;
+
+import java.util.List;
 
 @RequiredArgsConstructor
 public final class PlayerDeathListener implements org.bukkit.event.Listener {
 
     private final @NonNull IdentityRegistry identityRegistry;
     private final @NonNull BountyManagerImpl bountyManager;
+    private final @NonNull List<String> onCompleteCommands;
+    private final @NonNull JavaPlugin owner;
 
     @EventHandler
     public void onPlayerDeathEvent(final @NonNull PlayerDeathEvent ev) {
@@ -49,6 +55,25 @@ public final class PlayerDeathListener implements org.bukkit.event.Listener {
                                         .color(NamedTextColor.RED)
                         );
                     } else if (completed) {
+                        killer.sendMessage(
+                                Component.text("Bounty of ")
+                                        .append(Component.text(victim.getName()))
+                                        .append(Component.text(" has been completed"))
+                                        .color(NamedTextColor.GREEN)
+                        );
+
+                        Bukkit.getGlobalRegionScheduler().run(
+                                this.owner,
+                                ignored -> {
+                                    for (final String command : this.onCompleteCommands) {
+                                        Bukkit.dispatchCommand(
+                                                Bukkit.getConsoleSender(),
+                                                command.replace("<player>", killer.getName())
+                                        );
+                                    }
+                                }
+                        );
+
                         // TODO: Notify the killer about he has been rewarded for killing a victim
                         // with a bounty
                         // TODO: Notify the victim about someone has claimed their bounty

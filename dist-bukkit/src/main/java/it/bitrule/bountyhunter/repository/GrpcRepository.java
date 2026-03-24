@@ -8,6 +8,7 @@ import it.bitrule.bountyhunter.proto.*;
 import it.bitrule.bountyhunter.shared.components.BountyEntry;
 import it.bitrule.bountyhunter.shared.components.Contribution;
 import it.bitrule.moonrise.BoostrapPlugin;
+import it.bitrule.serverpulse.manager.ServerManager;
 import lombok.NonNull;
 import org.apache.logging.log4j.util.TriConsumer;
 import org.bukkit.Bukkit;
@@ -34,8 +35,6 @@ public final class GrpcRepository implements Repository {
         this.asyncStub = BountyServiceGrpc.newStub(managedChannel);
         this.owner = owner;
     }
-
-
 
     /**
      * Retrieves all bounties stored on our backend.
@@ -147,6 +146,7 @@ public final class GrpcRepository implements Repository {
                                                 .setRecipientId(recipientId.toString())
                                                 .setRecipientName(recipientName)
                                                 .setAmount(amount)
+                                                .setOrigin(ServerManager.getInstance().currentId())
                                                 .build()
                                 )
                         );

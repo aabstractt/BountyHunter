@@ -32,10 +32,8 @@ grpc-stub = { group = "io.grpc", name = "grpc-stub", version.ref = "grpc" }
 moonrise-core = { group = "it.bitrule.sharpness.moonrise", name = "core", version.ref = "moonrise" }
 moonrise-api = { group = "it.bitrule.sharpness.moonrise", name = "api", version.ref = "moonrise" }
 
-essentials-core = { group = "it.bitrule.sharpness.ressentials", name = "core", version.ref = "essentials" }
-essentials-api = { group = "it.bitrule.sharpness.ressentials", name = "api", version.ref = "essentials" }
+essentials-dev = { group = "it.bitrule.sharpness.ressentials", name = "shared", version.ref = "essentials" }
 
 [bundles]
 grpc = ["grpc-netty-shaded", "grpc-protobuf", "grpc-stub"]
-essentials = ["essentials-core", "essentials-api"]
 lamp = ["lamp-common", "lamp-bukkit"]
